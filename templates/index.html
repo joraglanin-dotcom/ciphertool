@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CipherTool</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+    <script>
+        (function () {
+            const savedTheme = localStorage.getItem("cipher_theme") || "dark";
+            document.documentElement.setAttribute("data-theme", savedTheme);
+        })();
+    </script>
+</head>
+<body>
+
+<div class="bg-animation">
+    <span></span>
+    <span></span>
+    <span></span>
+    <span></span>
+</div>
+
+<header class="navbar">
+    <div class="logo">🔐 CipherTool</div>
+
+    <div class="nav-actions">
+        <div class="theme-switcher">
+            <button type="button" class="theme-btn active" data-theme-btn="dark">Dark</button>
+            <button type="button" class="theme-btn" data-theme-btn="neon">Neon</button>
+            <button type="button" class="theme-btn" data-theme-btn="light">Light</button>
+        </div>
+
+        <div class="dropdown">
+            <span class="dropbtn" onclick="toggleMenu(this)">
+                <i class="fas fa-cogs"></i> Функции
+            </span>
+            <div class="dropdown-content">
+                <p><i class="fas fa-lock"></i> Шифрование и расшифровка</p>
+                <p><i class="fas fa-copy"></i> Копирование результата</p>
+                <p><i class="fas fa-clock-rotate-left"></i> История операций</p>
+                <p><i class="fas fa-palette"></i> Темы и эффекты</p>
+            </div>
+        </div>
+
+        <div class="dropdown">
+            <span class="dropbtn" onclick="toggleMenu(this)">
+                <i class="fas fa-info-circle"></i> О проекте
+            </span>
+            <div class="dropdown-content">
+                <p>Инструмент для изучения шифров</p>
+                <p>Поддержка нескольких языков</p>
+                <p>Современный cyber-интерфейс</p>
+            </div>
+        </div>
+    </div>
+</header>
+
+<main class="main">
+    <section class="hero">
+        <div class="hero-badge">Cipher • Encode • Decode</div>
+        <h1>Шифрование текста</h1>
+        <p>Красивый интерфейс, несколько алгоритмов, поддержка русского, английского, украинского и других языков.</p>
+    </section>
+
+    <section class="dashboard">
+        <div class="app-card glass">
+            <div class="mode-tabs">
+                <button type="button" class="mode-tab active" data-mode="encrypt">
+                    <i class="fas fa-lock"></i> Шифровать
+                </button>
+                <button type="button" class="mode-tab" data-mode="decrypt">
+                    <i class="fas fa-unlock"></i> Расшифровать
+                </button>
+            </div>
+
+            <form id="cipherForm">
+                <input type="hidden" name="mode" id="modeInput" value="encrypt">
+
+                <div class="field">
+                    <label for="textInput">Введите текст</label>
+                    <textarea id="textInput" name="text" required autocomplete="off" spellcheck="false"></textarea>
+                    <div class="field-meta">
+                        <span id="charCount">0 символов</span>
+                    </div>
+                </div>
+
+                <div class="field">
+                    <label for="cipherSelect">Метод шифрования</label>
+                    <select name="cipher" id="cipherSelect" onchange="toggleFields(); updateCipherCard();">
+                        <option value="caesar">Caesar</option>
+                        <option value="atbash">Atbash</option>
+                        <option value="reverse">Reverse</option>
+                        <option value="rot13">ROT13</option>
+                        <option value="base64">Base64</option>
+                        <option value="vigenere">Vigenère</option>
+                        <option value="xor">XOR</option>
+                        <option value="binary">Binary</option>
+                        <option value="morse">Morse</option>
+                    </select>
+                </div>
+
+                <div class="field hidden" id="shiftField">
+                    <label for="shiftInput">Сдвиг</label>
+                    <input id="shiftInput" type="number" name="shift" value="3" autocomplete="off">
+                </div>
+
+                <div class="field hidden" id="keyField">
+                    <label for="keyInput">Ключ</label>
+                    <div class="key-row">
+                        <input id="keyInput" type="text" name="key" value="" placeholder="например: secret / ключ" autocomplete="off" spellcheck="false">
+                        <button type="button" class="secondary-btn small-btn" onclick="generateRandomKey()">
+                            <i class="fas fa-key"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="primary-btn">
+                        <i class="fas fa-bolt"></i>
+                        Выполнить
+                    </button>
+
+                    <button type="button" class="secondary-btn" onclick="clearForm()">
+                        <i class="fas fa-eraser"></i>
+                        Очистить
+                    </button>
+                </div>
+            </form>
+
+            <div class="result hidden" id="resultBlock">
+                <div class="result-header">
+                    <span>Результат</span>
+                    <div class="result-actions">
+                        <button type="button" onclick="copyResult()" class="copy-btn">
+                            <i class="fas fa-copy"></i> Копировать
+                        </button>
+                    </div>
+                </div>
+                <p id="resultText"></p>
+            </div>
+        </div>
+
+        <aside class="side-panel">
+            <div class="info-card glass">
+                <div class="info-card-header">
+                    <i id="cipherIcon" class="fas fa-rotate"></i>
+                    <div>
+                        <h3 id="cipherTitle">Caesar</h3>
+                        <p id="cipherSubtitle">Классический сдвиговый шифр</p>
+                    </div>
+                </div>
+
+                <div class="info-grid">
+                    <div class="info-item">
+                        <span>Тип</span>
+                        <strong id="cipherType">Сдвиг</strong>
+                    </div>
+                    <div class="info-item">
+                        <span>Ключ</span>
+                        <strong id="cipherKeyNeed">Нет</strong>
+                    </div>
+                    <div class="info-item">
+                        <span>Языки</span>
+                        <strong id="cipherLangs">EN / RU / UK / DE</strong>
+                    </div>
+                    <div class="info-item">
+                        <span>Сложность</span>
+                        <strong id="cipherLevel">Низкая</strong>
+                    </div>
+                </div>
+
+                <p id="cipherDescription" class="cipher-desc"></p>
+            </div>
+
+            <div class="history-card glass">
+                <div class="panel-title history-header">
+                    <div class="panel-title-left">
+                        <i class="fas fa-clock-rotate-left"></i>
+                        <span>История операций</span>
+                    </div>
+                    <button type="button" class="history-clear-btn" onclick="clearHistory()">
+                        <i class="fas fa-trash"></i>
+                        Очистить
+                    </button>
+                </div>
+                <div id="historyList" class="history-list"></div>
+            </div>
+        </aside>
+    </section>
+</main>
+
+<div id="toastContainer" class="toast-container"></div>
+
+<script>
+    window.SERVER_RESULT = "";
+    window.SERVER_TEXT = "";
+    window.SERVER_CIPHER = "caesar";
+    window.SERVER_MODE = "encrypt";
+</script>
+<script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
